@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exam-kubernetes-backend-deployment
+  namespace: todolist
+  labels:
+    app: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: todolist-app
+      containers:
+      - name: backend
+        image: exam-kubernetes-backend:latest
+        imagePullPolicy: IfNotPresent
+        # Ajoute un horodatage aux logs uvicorn (attendu par le parser Fluent Bit uvicorn_access)
+        command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--log-config", "/etc/uvicorn/log-config.json"]
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: backend-config
+        - secretRef:
+            name: backend-secret
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        volumeMounts:
+        - name: log-config
+          mountPath: /etc/uvicorn
+          readOnly: true
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+      volumes:
+      - name: log-config
+        configMap:
+          name: backend-log-config

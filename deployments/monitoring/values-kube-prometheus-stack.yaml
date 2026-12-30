@@ -1,0 +1,4 @@
+# Le mot de passe admin Grafana est généré par le chart et stocké dans le Secret prometheus-grafana.
+# Alertmanager n'est pas demandé par le sujet : désactivé pour économiser la mémoire.
+alertmanager:
+  enabled: false

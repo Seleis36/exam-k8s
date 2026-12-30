@@ -1,0 +1,5 @@
+# Complément à resources/values-opensearch.yaml : depuis OpenSearch 2.12 le script de démo exige un
+# mot de passe admin ; le plugin sécurité étant désactivé, on désactive aussi la configuration de démo.
+extraEnvs:
+- name: DISABLE_INSTALL_DEMO_CONFIG
+  value: "true"

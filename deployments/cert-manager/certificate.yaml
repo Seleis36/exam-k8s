@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: app-localhost-tls
+  namespace: todolist
+spec:
+  secretName: app-localhost-tls
+  commonName: app.localhost
+  duration: 2160h    # 90 jours
+  renewBefore: 360h  # renouvellement 15 jours avant expiration
+  dnsNames:
+  - app.localhost
+  issuerRef:
+    name: selfsigned-issuer
+    kind: Issuer
